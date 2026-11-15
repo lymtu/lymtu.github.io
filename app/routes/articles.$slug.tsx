@@ -1,33 +1,44 @@
+import { lazy, Suspense } from "react";
 import { getArticle } from "~/lib/utils/data";
 import type { Route } from "./+types/articles.$slug";
-import MarkdownViewer from "~/components/markdown";
 import { MarkdownToc } from "~/components/markdown/Toc";
 import { Comments } from "~/components/comments";
 
+const MarkdownViewer = lazy(() => import("~/components/markdown"));
+
 export function loader({ params }: Route.LoaderArgs) {
-  const article = getArticle(params.slug);
-  return article;
+  return getArticle(params.slug)!;
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const article = loaderData;
   return [
     {
-      title: article?.title ? `${article.title} - Lymtu 的个人博客` : "文章",
+      title: `${loaderData.title} - Lymtu 的个人博客`,
     },
     {
       name: "description",
-      content: article?.description ?? "Lymtu 的个人博客文章。",
+      content: loaderData.description,
     },
   ];
 }
 
-export default function Product({ loaderData }: Route.ComponentProps) {
-  if (!loaderData) {
-    throw new Response("Not Found", { status: 404 });
-  }
+function ArticleContentSkeleton() {
+  return (
+    <div className="py-8 pb-16 space-y-4" aria-hidden="true">
+      {[100, 92, 96, 88, 94, 70, 98, 60].map((width, index) => (
+        <div
+          key={index}
+          className="h-4 animate-pulse rounded bg-black/10 dark:bg-white/10"
+          style={{ width: `${width}%` }}
+        />
+      ))}
+    </div>
+  );
+}
 
-  const { title, createdAt, updatedAt, content } = loaderData;
+export default function Product({ loaderData }: Route.ComponentProps) {
+  const { title, createdAt, updatedAt, content, toc } = loaderData;
+
   return (
     <div className="flex-1 min-w-0 flex gap-8 transition-[width] duration-300">
       <div className="flex-1 min-w-0 mt-10 px-[4vw]">
@@ -37,10 +48,14 @@ export default function Product({ loaderData }: Route.ComponentProps) {
           {updatedAt && <span>POST：{updatedAt}</span>}
         </div>
 
-        {content && <MarkdownViewer content={content} />}
+        {content && (
+          <Suspense fallback={<ArticleContentSkeleton />}>
+            <MarkdownViewer content={content} />
+          </Suspense>
+        )}
         <Comments />
       </div>
-      {content && <MarkdownToc content={content} />}
+      <MarkdownToc toc={toc} />
     </div>
   );
 }

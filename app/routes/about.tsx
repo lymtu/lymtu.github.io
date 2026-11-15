@@ -58,6 +58,10 @@ export default function AboutPage() {
               <li>粒子头像图片数据迁移（生成 particlesData）</li>
               <li>后台管理增删改（参考 v7/ 移植）</li>
               <li>后台管理数据安全（前后端校验、ENOENT 容错、数据格式统一）</li>
+              <li>路由预取与导航进度提示</li>
+              <li>文章页拆包懒加载（Markdown、代码高亮 Suspense）</li>
+              <li>代码高亮改用 PrismLight 按需注册语言</li>
+              <li>列表与文章 loader 数据精简、TOC 构建时预计算</li>
             </ul>
           </li>
           <li>

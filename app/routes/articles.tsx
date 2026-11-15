@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { AtricleList } from "~/components/articleList";
-import type { Article } from "~/lib/types/articles";
+import type { ArticleSummary } from "~/lib/types/articles";
 import { getArticles } from "~/lib/utils/data";
 import type { Route } from "./+types/articles";
 
@@ -40,7 +40,7 @@ export default function ArticlesLayout({ loaderData }: Route.ComponentProps) {
   );
 }
 
-export function ListAside({ articles }: { articles: Article[] }) {
+export function ListAside({ articles }: { articles: ArticleSummary[] }) {
   const [showAside, setShowAside] = useState<boolean>(false);
   const [search, setSearch] = useState<string>("");
   const initRef = useRef<boolean>(false);
@@ -94,7 +94,7 @@ export function ListAside({ articles }: { articles: Article[] }) {
       );
     }
 
-    const cache = {} as Record<string, Article[]>;
+    const cache = {} as Record<string, ArticleSummary[]>;
     for (const article of baseArr) {
       const yaer = article.createdAt.split("-")[0];
       const itemCache = cache[yaer] ? cache[yaer] : [];

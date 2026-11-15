@@ -1,7 +1,7 @@
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
-import remarkToc, { type TocItem } from "~/components/markdown/remark-toc";
+import remarkToc, { type TocItem } from "../../components/markdown/remark-toc";
 
 const processor = unified().use(remarkParse).use(remarkGfm).use(remarkToc);
 

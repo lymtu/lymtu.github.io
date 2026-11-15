@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MenuFoldLeftSvg, RightSvg } from "~/components/svg";
-import { extractToc } from "~/lib/utils/toc";
+import type { TocItem } from "~/lib/utils/toc";
 
 interface MarkdownTocProps {
-  content: string;
+  toc: TocItem[];
 }
 
-export function MarkdownToc({ content }: MarkdownTocProps) {
-  const toc = useMemo(() => extractToc(content), [content]);
+export function MarkdownToc({ toc }: MarkdownTocProps) {
   const [show, setShow] = useState<boolean>(false);
   const [activeId, setActiveId] = useState<string>("");
 

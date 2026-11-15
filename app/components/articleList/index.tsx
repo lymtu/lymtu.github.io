@@ -1,13 +1,21 @@
-import { type Article } from "~/lib/types/articles";
+import { type ArticleSummary } from "~/lib/types/articles";
 
 import { NavLink } from "react-router";
+
+let markdownPreloaded = false;
+
+function preloadMarkdown() {
+  if (markdownPreloaded) return;
+  markdownPreloaded = true;
+  void import("~/components/markdown");
+}
 
 export const AtricleList = function ({
   showDescription = true,
   articles,
 }: {
   showDescription?: boolean;
-  articles: Article[];
+  articles: ArticleSummary[];
 }) {
   return (
     <div className="flex flex-col gap-2 p-2">
@@ -17,6 +25,10 @@ export const AtricleList = function ({
             <NavLink
               key={article.slug}
               to={`/articles/${article.slug}`}
+              prefetch="intent"
+              onMouseEnter={preloadMarkdown}
+              onFocus={preloadMarkdown}
+              onTouchStart={preloadMarkdown}
               className={({ isActive }) =>
                 "shadow-black/20 dark:shadow-white/50 py-1 px-2 transition-shadow rounded cursor-pointer " +
                 (isActive

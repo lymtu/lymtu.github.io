@@ -1,12 +1,14 @@
+import { lazy, Suspense } from "react";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import { useTheme } from "~/lib/store/theme";
 import remarkCodeMeta from "./remark-code-meta";
 
 import ReactMarkdown from "react-markdown";
-import CodeBlock from "./CodeBlock";
 
 import "./style.css";
+
+const CodeBlock = lazy(() => import("./CodeBlock"));
 
 export type ThemeMode = "light" | "dark";
 
@@ -40,6 +42,14 @@ function headingComponent(level: 1 | 2 | 3 | 4 | 5 | 6) {
       </Tag>
     );
   };
+}
+
+function CodeBlockFallback({ code }: { code: string }) {
+  return (
+    <pre className="my-[1.5em] overflow-x-auto rounded-lg border border-(--md-border) bg-(--md-code-body-bg) p-[1.2rem_1.4rem] text-[0.84rem] leading-[1.75]">
+      <code className="font-(family-name:--md-font-mono)">{code}</code>
+    </pre>
+  );
 }
 
 export default function MarkdownViewer({
@@ -131,13 +141,15 @@ export default function MarkdownViewer({
               }
 
               return (
-                <CodeBlock
-                  theme={theme}
-                  language={match[1]}
-                  filename={blockFilename}
-                >
-                  {codeStr}
-                </CodeBlock>
+                <Suspense fallback={<CodeBlockFallback code={codeStr} />}>
+                  <CodeBlock
+                    theme={theme}
+                    language={match[1]}
+                    filename={blockFilename}
+                  >
+                    {codeStr}
+                  </CodeBlock>
+                </Suspense>
               );
             }
 

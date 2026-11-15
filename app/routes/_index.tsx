@@ -53,6 +53,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         {haveMore && (
           <Link
             to="/articles"
+            prefetch="intent"
             className="self-end w-fit flex items-center hover:text-blue-500"
           >
             <span>查看更多</span>

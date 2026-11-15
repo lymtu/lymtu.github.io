@@ -3,8 +3,13 @@ import path from "node:path";
 
 import Yaml from "yaml";
 
-import type { Article } from "../types/articles";
+import type {
+  Article,
+  ArticleDetail,
+  ArticleSummary,
+} from "../types/articles";
 import { timeTransformer } from "./timeTransformer";
+import { extractToc } from "./toc";
 
 const MD_DIR_PATH = path.join(process.cwd(), "data", "markdown");
 
@@ -56,14 +61,26 @@ const filesInfo = (await fs
       }),
   )) as Article[];
 
-export const getArticles = () => {
-  return filesInfo;
+const summaries: ArticleSummary[] = filesInfo.map((article) => {
+  const { content: _content, ...summary } = article;
+  return summary;
+});
+
+export const getArticles = (): ArticleSummary[] => {
+  return summaries;
 };
 
-export const getArticle = (mdId: string) => {
+export const getArticle = (mdId: string): ArticleDetail | null => {
   const index = cache[mdId];
   if (index === undefined) {
     return null;
   }
-  return filesInfo[index];
+  const article = filesInfo[index];
+  if (!article) {
+    return null;
+  }
+  return {
+    ...article,
+    toc: extractToc(article.content),
+  };
 };

@@ -88,6 +88,7 @@ export function Header() {
               <span>/</span>
               <Link
                 to={pathnameItem.path}
+                prefetch="intent"
                 className="hover:text-blue-500 hover:underline max-w-[5em] xl:max-w-fit truncate"
               >
                 {pathnameItem.name}
@@ -108,6 +109,7 @@ export function Header() {
             <Link
               key={e.path}
               to={e.path}
+              prefetch="intent"
               className={
                 "font-medium hover:underline " +
                 (e.path === pathname ? "text-blue-500" : "")
