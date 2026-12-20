@@ -15,7 +15,7 @@ export function NavigationProgress() {
       }
     >
       {active && (
-        <div className="nav-progress-bar h-full w-1/3 bg-blue-500" />
+        <div className="nav-progress-bar h-full w-1/3 bg-foreground" />
       )}
     </div>
   );

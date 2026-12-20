@@ -1,3 +1,4 @@
+import { Skeleton } from "~/components/ui/skeleton";
 import { lazy, Suspense } from "react";
 import { getArticle } from "~/lib/utils/data";
 import type { Route } from "./+types/articles.$slug";
@@ -26,35 +27,32 @@ function ArticleContentSkeleton() {
   return (
     <div className="py-8 pb-16 space-y-4" aria-hidden="true">
       {[100, 92, 96, 88, 94, 70, 98, 60].map((width, index) => (
-        <div
-          key={index}
-          className="h-4 animate-pulse rounded bg-black/10 dark:bg-white/10"
-          style={{ width: `${width}%` }}
-        />
+        <Skeleton key={index} className="h-4" style={{ width: `${width}%` }} />
       ))}
     </div>
   );
 }
 
-export default function Product({ loaderData }: Route.ComponentProps) {
+export default function ArticlePage({ loaderData }: Route.ComponentProps) {
   const { title, createdAt, updatedAt, content, toc } = loaderData;
 
   return (
-    <div className="flex-1 min-w-0 flex gap-8 transition-[width] duration-300">
-      <div className="flex-1 min-w-0 mt-10 px-[4vw]">
-        <h1 className="text-4xl font-bold mb-4">{title}</h1>
-        <div className="flex flex-col items-end lg:flex-row lg:items-center gap-4 justify-end">
-          <span>PUT：{createdAt}</span>
-          {updatedAt && <span>POST：{updatedAt}</span>}
-        </div>
-
-        {content && (
-          <Suspense fallback={<ArticleContentSkeleton />}>
-            <MarkdownViewer content={content} />
-          </Suspense>
-        )}
+    <div className="flex min-w-0 flex-1">
+      <article className="mx-auto min-w-0 w-full max-w-[804px] px-5 pt-10 pb-20 sm:px-8">
+        <header className="border-b pb-7">
+          <h1 className="text-3xl sm:text-4xl font-semibold leading-tight wrap-anywhere mb-4">
+            {title}
+          </h1>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+            <span>发布于 {createdAt}</span>
+            {updatedAt && <span>更新于 {updatedAt}</span>}
+          </div>
+        </header>
+        <Suspense fallback={<ArticleContentSkeleton />}>
+          <MarkdownViewer content={content} />
+        </Suspense>
         <Comments />
-      </div>
+      </article>
       <MarkdownToc toc={toc} />
     </div>
   );

@@ -64,7 +64,7 @@ export function Comments() {
   }, []);
 
   return (
-    <section className="mt-10 pt-8 pb-20 border-t border-black/10 dark:border-white/20">
+    <section className="pt-8 border-t">
       <h2 className="mb-5 font-semibold">评论</h2>
       <div className="giscus" ref={containerRef} />
     </section>

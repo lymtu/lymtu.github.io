@@ -7,10 +7,12 @@ export default function AppPage() {
     <>
       <NavigationProgress />
       <Header />
-      <main>
+      <main className="flex-1">
         <Outlet />
       </main>
-      <div className="h-20 flex justify-center items-center">- end -</div>
+      <footer className="border-t py-7 text-center font-mono text-xs text-muted-foreground">
+        © Lymtu
+      </footer>
     </>
   );
 }

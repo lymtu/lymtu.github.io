@@ -1,4 +1,5 @@
-import { GithubSvg, MailSvg } from "~/components/svg";
+import { Contact } from "~/components/contact";
+import { Badge } from "~/components/ui/badge";
 
 const skillTags = [
   "React",
@@ -24,31 +25,28 @@ export function meta() {
 
 export default function AboutPage() {
   return (
-    <div className="mt-(--header-height) mx-auto w-full md:w-lg lg:w-2xl p-4">
+    <div className="mx-auto max-w-3xl px-5 py-8">
       <section className="py-10">
         <h1 className="text-3xl font-bold">你好，我是 Lymtu</h1>
-        <p className="mt-2 text-gray-600 dark:text-white">
+        <p className="mt-2 text-muted-foreground">
           前端开发工程师，主技术栈是 React / Next.js。灵活就业中...
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {skillTags.map((tag) => (
-            <span
-              key={tag}
-              className="px-3 py-1 rounded-full bg-gray-200 dark:bg-white/10 text-sm"
-            >
+            <Badge variant="secondary" key={tag} className="px-3 py-1">
               {tag}
-            </span>
+            </Badge>
           ))}
         </div>
       </section>
 
-      <section className="py-8 border-t border-gray-500/20">
-        <h2 className="text-2xl font-bold">这个博客</h2>
+      <section className="py-8 border-t ">
+        <h2 className="text-xl font-bold">这个博客</h2>
         <p className="mt-4 leading-relaxed">
-          基于 React Router v8 Framework Mode 构建，使用 TypeScript、react-markdown、
-          Tailwind CSS等。
+          基于 React Router v8 Framework Mode 构建，使用
+          TypeScript、react-markdown、 Tailwind CSS等。
         </p>
-        <ul className="mt-4 list-disc pl-5 leading-relaxed">
+        <ul className="mt-4 list-disc pl-5 leading-7 text-muted-foreground">
           <li>作者/维护：Lymtu</li>
           <li>
             贡献：big-pickle
@@ -70,23 +68,20 @@ export default function AboutPage() {
               <li>编写 Markdown 排版样式</li>
             </ul>
           </li>
+          <li>
+            贡献：Codex
+            <ul className="mt-1 list-disc pl-5 space-y-1">
+              <li>引入 shadcn/ui，统一全站黑白主题与代码块样式</li>
+              <li>重做首页和文章布局，优化归档搜索与移动端目录</li>
+              <li>调整 Vite 依赖预构建，修复开发环境首次加载时的交互问题</li>
+            </ul>
+          </li>
         </ul>
       </section>
 
-      <section className="py-8 border-t border-gray-500/20">
-        <h2 className="text-2xl font-bold">联系方式</h2>
-        <div className="mt-4 flex items-center gap-6">
-          <a
-            href="https://github.com/lymtu"
-            target="_blank"
-            aria-label="GitHub"
-          >
-            <GithubSvg />
-          </a>
-          <a href="mailto:lymtu2611@outlook.com" aria-label="发送邮件">
-            <MailSvg />
-          </a>
-        </div>
+      <section className="py-8 border-t ">
+        <h2 className="text-xl font-bold">联系方式</h2>
+        <Contact />
       </section>
     </div>
   );

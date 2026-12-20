@@ -14,7 +14,7 @@ export const links: Route.LinksFunction = () => [];
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN" data-scroll-behavior="smooth">
+    <html suppressHydrationWarning lang="zh-CN" data-scroll-behavior="smooth">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -41,7 +41,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-gray-100 dark:bg-gray-950 dark:text-gray-300">
+      <body className="min-h-dvh flex flex-col">
         {children}
         <ScrollRestoration />
         <Scripts />

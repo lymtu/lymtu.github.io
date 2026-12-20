@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 :root {
   --font-sans:
@@ -10,81 +11,58 @@
     Consolas, "Liberation Mono", monospace;
 }
 
-* {
-  font-family: var(--font-sans);
-}
-
 @custom-variant dark (&:where(.dark, .dark *));
-
-/* ========== 基础：color-scheme 控制 Safari 原生滚动条 ========== */
-html.dark {
+:root {
+  --background: #fff;
+  --foreground: #111;
+  --muted: #f5f5f5;
+  --muted-foreground: #666;
+  --border: #e5e5e5;
+  --ring: #888;
+}
+.dark {
   color-scheme: dark;
+  --background: #080808;
+  --foreground: #fafafa;
+  --muted: #1c1c1c;
+  --muted-foreground: #aaa;
+  --border: #303030;
 }
-
-/* 关键：让所有子元素也继承 dark，否则内部滚动条不生效 */
-html.dark * {
-  color-scheme: dark;
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--foreground);
+  --color-primary-foreground: var(--background);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-popover: var(--background);
+  --color-popover-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--ring);
+  --color-destructive: #dc2626;
 }
-
-html:not(.dark) {
-  color-scheme: light;
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+  }
+  button:enabled,
+  [role="menuitemradio"] {
+    cursor: pointer;
+  }
+  a:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
-
-html:not(.dark) * {
-  color-scheme: light;
-}
-
-/* ========== Chrome / Edge：::-webkit-scrollbar ========== */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-html:not(.dark) ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 3px;
-}
-
-html.dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(128, 128, 128, 0.4);
-}
-
-/* ========== 标准属性（新版 Safari 17.6+ / Chrome 121+） ========== */
-html:not(.dark) {
-  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
-  scrollbar-width: thin;
-}
-
-html.dark {
-  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
-  scrollbar-width: thin;
-}
-
-svg {
-  color: inherit;
-}
-
-svg * {
-  stroke: currentColor;
-}
-
-svg *.fill {
-  fill: currentColor;
-}
-
 body {
   --header-height: 60px;
 }

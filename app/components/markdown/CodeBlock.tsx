@@ -1,3 +1,5 @@
+import { CopyIcon, CheckIcon } from "lucide-react";
+import { Button } from "../ui/button";
 import { useState, useCallback, useEffect } from "react";
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import oneDark from "react-syntax-highlighter/dist/esm/styles/prism/one-dark";
@@ -138,9 +140,9 @@ export default function CodeBlock({
   const lineCount = children.trim().split("\n").length;
 
   return (
-    <div className="my-[1.5em] rounded-lg overflow-hidden border border-(--md-border)">
+    <div className="my-[1.5em] rounded-lg overflow-hidden border border-foreground/8">
       {/* ---- 眉头 ---- */}
-      <div className="flex items-center justify-between px-4 py-[0.55em] bg-(--md-code-header-bg) border-b border-(--md-border)">
+      <div className="flex items-center justify-between px-4 py-[0.55em] bg-(--md-code-header-bg) border-b border-foreground/8">
         <div className="flex items-center gap-2 min-w-0">
           <span
             className="size-2 rounded-full shrink-0 shadow-[0_0_0_2px_var(--md-code-header-bg)]"
@@ -156,26 +158,22 @@ export default function CodeBlock({
             </span>
           )}
         </div>
-        <button
-          className={
-            "flex items-center gap-[0.35em] px-[0.65em] py-[0.3em] border rounded-[5px] bg-transparent font-(family-name:--md-font-mono) text-[0.7rem] cursor-pointer whitespace-nowrap shrink-0 transition-all duration-200 " +
-            (copied
-              ? "text-green-500 border-green-500"
-              : "border-(--md-border) text-(--md-code-header-text) hover:bg-(--md-code-copy-hover) hover:text-(--md-text) hover:border-(--md-text-muted)")
-          }
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={handleCopy}
-          aria-label="Copy code"
+          aria-label={copied ? "已复制" : "复制代码"}
         >
           {copied ? (
             <>
-              <CheckIcon /> Copied
+              <CheckIcon /> 已复制
             </>
           ) : (
             <>
-              <CopyIcon /> Copy
+              <CopyIcon /> 复制
             </>
           )}
-        </button>
+        </Button>
       </div>
 
       {/* ---- 代码 ---- */}
@@ -201,7 +199,7 @@ export default function CodeBlock({
           lineNumberStyle={{
             minWidth: "2.5em",
             paddingRight: "1em",
-            color: theme === "dark" ? "#444" : "#ccc",
+            color: "var(--muted-foreground)",
             fontSize: "0.72rem",
             userSelect: "none",
             fontFamily: "var(--md-font-mono)",
@@ -211,41 +209,5 @@ export default function CodeBlock({
         </SyntaxHighlighter>
       </div>
     </div>
-  );
-}
-
-/* ---------- 小图标 ---------- */
-function CopyIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
   );
 }

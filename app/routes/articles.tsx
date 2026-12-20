@@ -1,19 +1,12 @@
-import { Outlet, useLocation } from "react-router";
-import { LeftSvg, MenuFoldRightSvg } from "~/components/svg";
-import {
-  useCallback,
-  useDeferredValue,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { AtricleList } from "~/components/articleList";
-import type { ArticleSummary } from "~/lib/types/articles";
+import { Outlet, useMatch } from "react-router";
+import { useState, useEffect, useDeferredValue } from "react";
+import { Search, X } from "lucide-react";
+import { ArticleList } from "~/components/articleList";
+import { ReadingPanel } from "~/components/readingPanel";
+import { Input } from "~/components/ui/input";
+import { Button } from "~/components/ui/button";
 import { getArticles } from "~/lib/utils/data";
 import type { Route } from "./+types/articles";
-
-const STORAGE_KEY = "search";
 
 export function meta() {
   return [
@@ -21,229 +14,96 @@ export function meta() {
     { name: "description", content: "Lymtu 的个人博客全部文章列表。" },
   ];
 }
-
 export function loader() {
-  const articleList = getArticles();
-  return {
-    articleList,
-  };
+  return { articleList: getArticles() };
 }
 
-export default function ArticlesLayout({ loaderData }: Route.ComponentProps) {
-  const { articleList } = loaderData;
-
+export default function ArticlesLayout({
+  loaderData: { articleList },
+}: Route.ComponentProps) {
+  const detail = !!useMatch("/articles/:slug");
+  const [search, setSearch] = useState("");
+  useEffect(() => setSearch(sessionStorage.getItem("search") || ""), []);
+  function update(value: string) {
+    setSearch(value);
+    if (value) sessionStorage.setItem("search", value);
+    else sessionStorage.removeItem("search");
+  }
+  const query = useDeferredValue(search.trim().toLowerCase());
+  const matches = articleList.filter((article) =>
+    article.title.toLowerCase().includes(query),
+  );
+  const groups: Record<string, typeof articleList> = {};
+  for (const article of matches)
+    (groups[article.createdAt.slice(0, 4)] ??= []).push(article);
+  const list = (
+    <>
+      <div className="relative">
+        <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
+        <Input
+          value={search}
+          onChange={(e) => update(e.target.value)}
+          placeholder="搜索文章标题"
+          aria-label="搜索文章标题"
+          className="h-10 px-9"
+        />
+        {search && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="absolute right-1 top-1"
+            aria-label="清除搜索"
+            onClick={() => update("")}
+          >
+            <X />
+          </Button>
+        )}
+      </div>
+      {!matches.length && (
+        <p
+          role="status"
+          className="py-10 text-center text-sm text-muted-foreground"
+        >
+          {query ? "没有匹配的文章" : "暂无文章"}
+        </p>
+      )}
+      {Object.keys(groups)
+        .sort()
+        .reverse()
+        .map((year) => (
+          <section key={year}>
+            <h2
+              className={
+                detail
+                  ? "mt-6 mb-2 font-mono text-xs text-muted-foreground"
+                  : "mt-10 border-b pb-3 font-mono text-xl font-semibold"
+              }
+            >
+              {year}
+            </h2>
+            <ArticleList articles={groups[year]} compact={detail} />
+          </section>
+        ))}
+    </>
+  );
+  if (!detail)
+    return (
+      <section className="mx-auto max-w-4xl px-5 py-12 sm:px-8">
+        <h1 className="mb-6 flex items-baseline gap-3 text-3xl font-semibold">
+          归档
+          <span className="text-sm font-normal text-muted-foreground">
+            {matches.length} 篇文章
+          </span>
+        </h1>
+        {list}
+      </section>
+    );
   return (
-    <section className="flex justify-between pt-(--header-height) min-h-[85vh]">
-      <ListAside articles={articleList} />
+    <section className="mx-auto flex max-w-[1480px]">
+      <ReadingPanel title="归档" side="left">
+        {list}
+      </ReadingPanel>
       <Outlet />
     </section>
-  );
-}
-
-export function ListAside({ articles }: { articles: ArticleSummary[] }) {
-  const [showAside, setShowAside] = useState<boolean>(false);
-  const [search, setSearch] = useState<string>("");
-  const initRef = useRef<boolean>(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const { pathname } = useLocation();
-
-  const isChildPage = pathname.includes("/articles/");
-
-  const deferredQuery = useDeferredValue(search);
-  const isPending = search !== deferredQuery;
-  const timeout = useRef<NodeJS.Timeout | null>(null);
-
-  const queryHandler = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    if (timeout.current) {
-      clearTimeout(timeout.current);
-    }
-
-    timeout.current = setTimeout(() => {
-      setSearch(e.target.value.trim().toLowerCase());
-    }, 500);
-  }, []);
-
-  useEffect(() => {
-    const value = window.sessionStorage.getItem(STORAGE_KEY);
-    if (value) setSearch(value);
-    initRef.current = true;
-
-    return () => {
-      if (timeout.current) {
-        clearTimeout(timeout.current);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!initRef.current) return;
-    if (search) {
-      sessionStorage.setItem(STORAGE_KEY, search);
-    } else {
-      sessionStorage.removeItem(STORAGE_KEY);
-    }
-  }, [search]);
-
-  const renderMap = useMemo(() => {
-    let baseArr = articles;
-
-    if (search) {
-      baseArr = baseArr.filter((article) =>
-        article.title.toLowerCase().includes(search.trim().toLowerCase()),
-      );
-    }
-
-    const cache = {} as Record<string, ArticleSummary[]>;
-    for (const article of baseArr) {
-      const yaer = article.createdAt.split("-")[0];
-      const itemCache = cache[yaer] ? cache[yaer] : [];
-      itemCache.push(article);
-      cache[yaer] = itemCache;
-    }
-    return cache;
-  }, [articles, search]);
-
-  const showAsideHandler = useCallback(() => {
-    setShowAside(true);
-  }, []);
-
-  const hideAsideHandler = useCallback(() => {
-    setShowAside(false);
-  }, []);
-
-  useEffect(() => {
-    if (!isChildPage) {
-      setShowAside(true);
-    } else {
-      if (window.innerWidth > 768) {
-        setShowAside(true);
-      } else {
-        setShowAside(false);
-      }
-    }
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!isChildPage) return;
-    let timeout: NodeJS.Timeout | null = null;
-    const resizeHandler = () => {
-      if (timeout) {
-        clearTimeout(timeout);
-      }
-      timeout = setTimeout(() => {
-        if (window.innerWidth > 768) {
-          setShowAside(true);
-        } else {
-          setShowAside(false);
-        }
-      }, 250);
-    };
-    window.addEventListener("resize", resizeHandler);
-    return () => {
-      window.removeEventListener("resize", resizeHandler);
-      if (timeout) {
-        clearTimeout(timeout);
-      }
-    };
-  }, [isChildPage]);
-
-  return (
-    <>
-      {showAside ? (
-        <div
-          style={{ viewTransitionName: "sidebar" }}
-          className={
-            isChildPage
-              ? (showAside ? "fixed z-10 md:flex md:sticky" : "hidden") +
-                " md:flex w-[300px] xl:w-[320px] 2xl:w-[400px] h-[calc(100vh-var(--header-height)-10px)] bg-white/50 dark:bg-black/30 backdrop-blur-lg md:bg-transparent md:backdrop-blur-none overflow-hidden flex-col top-[calc(5px+var(--header-height))] left-0 transition-[top] duration-300"
-              : "w-5/6 mx-auto md:w-lg lg:w-2xl"
-          }
-        >
-          <div
-            className={
-              "shrink-0 basis-8 mt-2 flex items-center justify-between py-1 " +
-              (isChildPage
-                ? "h-8 mx-4 border-b border-black/10 dark:border-white/20"
-                : "")
-            }
-          >
-            <h3
-              className={"font-bold " + (isChildPage ? "text-xl" : "text-2xl")}
-            >
-              归档
-            </h3>
-            <button
-              type="button"
-              hidden={!isChildPage}
-              onClick={hideAsideHandler}
-              className="cursor-pointer md:hidden"
-            >
-              <LeftSvg />
-            </button>
-          </div>
-          {!isChildPage && (
-            <div className="flex justify-end">
-              <form action="" method="post" className="flex items-center gap-2">
-                <input
-                  type="text"
-                  name="title"
-                  className={
-                    "w-40 md:w-75 p-1.5 rounded-xl border border-black/10 dark:border-white/10 bg-gray-50 dark:bg-white/10 " +
-                    (isChildPage ? "my-1" : "my-4")
-                  }
-                  placeholder="查询标题..."
-                  onChange={queryHandler}
-                  ref={inputRef}
-                />
-                <button
-                  type="reset"
-                  className="px-3 py-1.5 cursor-pointer rounded-xl border border-black/10 dark:border-white/10 bg-gray-50 dark:bg-white/10"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setSearch("");
-                    inputRef.current!.value = "";
-                  }}
-                >
-                  清除
-                </button>
-              </form>
-            </div>
-          )}
-          <div
-            className={
-              isChildPage
-                ? "flex-1 min-h-0 h-[calc(100%-32px)] overflow-y-auto pb-10"
-                : ""
-            }
-          >
-            {isPending ? (
-              <div>加载中...</div>
-            ) : (
-              Object.keys(renderMap)
-                .sort((a, b) => Number(b) - Number(a))
-                .map((key) => (
-                  <div key={key} className="">
-                    <h4 className="font-bold text-lg mt-2 ml-2">{key}</h4>
-                    <AtricleList articles={renderMap[key]} />
-                  </div>
-                ))
-            )}
-          </div>
-        </div>
-      ) : (
-        <button
-          type="button"
-          hidden={!isChildPage}
-          className={
-            "md:hidden cursor-pointer fixed left-4 top-[calc(10px+var(--header-height))] transition-[top] duration-300 " +
-            (showAside ? "hidden" : "")
-          }
-          onClick={showAsideHandler}
-        >
-          <MenuFoldRightSvg />
-        </button>
-      )}
-    </>
   );
 }

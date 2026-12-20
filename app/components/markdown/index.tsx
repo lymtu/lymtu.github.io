@@ -46,7 +46,7 @@ function headingComponent(level: 1 | 2 | 3 | 4 | 5 | 6) {
 
 function CodeBlockFallback({ code }: { code: string }) {
   return (
-    <pre className="my-[1.5em] overflow-x-auto rounded-lg border border-(--md-border) bg-(--md-code-body-bg) p-[1.2rem_1.4rem] text-[0.84rem] leading-[1.75]">
+    <pre className="my-[1.5em] overflow-x-auto rounded-lg border border-foreground/8 bg-(--md-code-body-bg) p-[1.2rem_1.4rem] text-[0.84rem] leading-[1.75]">
       <code className="font-(family-name:--md-font-mono)">{code}</code>
     </pre>
   );
@@ -60,7 +60,7 @@ export default function MarkdownViewer({
 
   return (
     <div
-      className={`md-body max-w-(--md-max-width) py-8 pb-16 leading-[1.8] text-(--md-text) antialiased *:first:mt-0.5 ${className}`}
+      className={`md-body wrap-anywhere max-w-(--md-max-width) py-8 pb-16 leading-[1.8] text-(--md-text) antialiased *:first:mt-0.5 ${className}`}
     >
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkCodeMeta]}
@@ -76,7 +76,7 @@ export default function MarkdownViewer({
           /* ---------- 段落 & 文本 ---------- */
           p({ node, children, ...props }) {
             return (
-              <p className="mb-[1.25em] indent-[2em]" {...props}>
+              <p className="mb-[1.25em]" {...props}>
                 {children}
               </p>
             );
@@ -113,7 +113,7 @@ export default function MarkdownViewer({
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-(--md-link) no-underline [border-bottom:1px_solid_transparent] hover:border-b-(--md-accent-hover) hover:text-(--md-accent-hover)"
+                className="text-(--md-link) underline underline-offset-4 hover:border-b-(--md-accent-hover) hover:text-(--md-accent-hover)"
                 {...props}
               >
                 {children}
@@ -257,10 +257,7 @@ export default function MarkdownViewer({
           table({ node, children, ...props }) {
             return (
               <div className="overflow-x-auto my-[1.5em] rounded-lg border border-(--md-border)">
-                <table
-                  className="w-full border-collapse"
-                  {...props}
-                >
+                <table className="w-full border-collapse" {...props}>
                   {children}
                 </table>
               </div>

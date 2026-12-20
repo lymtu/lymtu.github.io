@@ -78,6 +78,13 @@ const init = () => {
 const useTheme = () => {
   useEffect(() => {
     init();
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const sync = () => {
+      themeMatchMedia = media.matches;
+      if (expectTheme === "os") changeTheme("os");
+    };
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
   }, []);
   return useSyncExternalStore(subscribe, getSnapshot, () => snapshot);
 };

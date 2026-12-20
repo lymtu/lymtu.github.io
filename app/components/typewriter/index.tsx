@@ -13,9 +13,10 @@ export function Typewriter() {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const typewriterTaskHandle = {
       currentLength: 0,
-      typeSpeed: 300,
+      typeSpeed: 150,
       deleteSpeed: 100,
       type(task: TypeTask, index: number) {
         const contentArr = task.content.split("");
@@ -77,37 +78,22 @@ export function Typewriter() {
   }, []);
 
   return (
-    <pre className="font-bold text-lg w-60 h-fit whitespace-pre-line">
-      {content}
-      <span className={"inline-block " + style.typewriter}>|</span>
+    <pre className="font-sans text-muted-foreground text-sm leading-6 h-12 whitespace-pre-line">
+      这里记录我的开发笔记与随想。
+      <br />
+      <span aria-hidden>{content}</span>
+      <span className={"inline-block motion-reduce:hidden " + style.typewriter}>
+        |
+      </span>
     </pre>
   );
 }
 
 const queue: TypeWriterTaskQueue = [
-  { type: `delay`, timeout: 1000 },
-  { type: `type`, content: `✌️,这是我的个人博客,` },
-  { type: `delay`, timeout: 2000 },
-  {
-    type: `type`,
-    content: `
-记录一些杂七杂八的东西,`,
-  },
-  { type: `delay`, timeout: 1000 },
-  {
-    type: `type`,
-    content: `
-比如: 技术分享`,
-  },
-  { type: `delay`, timeout: 1500 },
-  { type: `delete`, count: 4 },
-  { type: `type`, content: `心得` },
-  { type: `delay`, timeout: 1500 },
-  { type: `delete`, count: 2 },
-  { type: `delay`, timeout: 1000 },
-  { type: `delete`, count: 17 },
-  { type: `type`, content: `欢迎您的访问` },
-  { type: `delay`, timeout: 5000 },
-  { type: `delete` },
-  { type: `delay`, timeout: 2000 },
+  { type: "type", content: "欢迎来读我的博客。" },
+  { type: "delay", timeout: 3500 },
+  { type: "delete" },
+  { type: "type", content: "从前端开发到 Go 和 AI 编程。" },
+  { type: "delay", timeout: 3500 },
+  { type: "delete" },
 ];
